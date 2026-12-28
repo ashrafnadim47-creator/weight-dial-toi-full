@@ -1,0 +1,81 @@
+name: Render TOI Full 8-Min Video
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install ffmpeg & fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation
+
+      - name: Install node deps
+        run: npm ci
+
+      - name: Render shard ${{ matrix.shard }}
+        run: |
+          TOTAL=12645
+          SHARDS=14
+          START=$(( (${{ matrix.shard }} * TOTAL) / SHARDS ))
+          END=$(( ((${{ matrix.shard }} + 1) * TOTAL) / SHARDS ))
+          printf -v PAD "%02d" "${{ matrix.shard }}"
+          echo "Rendering shard $PAD: frames $START..$END"
+          node render_shard.js "$START" "$END" "out/shard_${PAD}.mp4"
+          ls -lh "out/shard_${PAD}.mp4"
+
+      - name: Upload shard MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: out/shard_*.mp4
+          retention-days: 3
+
+  join-final:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: Download all 14 shards
+        uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: shards
+          merge-multiple: true
+
+      - name: Concat into single 1080p 30fps MP4
+        run: |
+          ls -lh shards/
+          ls shards/shard_*.mp4 | sort | awk '{print "file \x27"$0"\x27"}' > concat.txt
+          cat concat.txt
+          ffmpeg -y -hide_banner -loglevel error -f concat -safe 0 -i concat.txt -c copy -movflags +faststart weight_dial_toi_ext_picture.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,pix_fmt,width,height,r_frame_rate,nb_frames,duration -of default=nw=1 weight_dial_toi_ext_picture.mp4
+          ls -lh weight_dial_toi_ext_picture.mp4
+
+      - name: Upload combined picture MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: weight-dial-toi-ext-mp4
+          path: weight_dial_toi_ext_picture.mp4
+          retention-days: 5
