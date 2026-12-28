@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const { createCanvas } = require('@napi-rs/canvas');
 const { W, H } = require('./engine/core');
-const story = require('./story_full_v2');
+const story = require('./story_full_v3');
 
 const startFrame = parseInt(process.argv[2] || '0', 10);
 const endFrame = parseInt(process.argv[3] || String(story.TOTAL_FRAMES), 10);
