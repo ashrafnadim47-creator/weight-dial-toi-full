@@ -356,11 +356,12 @@ function a6_tossSafe(c, t, u) {
   X.txt(c, 'GIRL IS SAFE!', W * 0.30, 145, 62, '#4ce89f', INK, 10);
 }
 function a6_bumperFreeze(c, t, u) {
-  // Dramatic cool monochrome freeze right before impact
-  X.streetBg(c, t, { evening: true, blur: 3.5 });
+  // Dramatic cool monochrome freeze right before impact (fast soft veil, no heavy CPU blur)
+  X.streetBg(c, t, { evening: true, blur: 0 });
+  c.fillStyle = 'rgba(20,30,80,0.48)'; c.fillRect(0, 0, W, H);
   X.drawCityBus(c, W * 0.78, 800, 1.22, 0, { speed: 0, smoke: true });
   fig(c, 'hero', W * 0.34, 910, 0.90, { exp: 'scared', pack: 1, ...ARMS.shock });
-  c.fillStyle = 'rgba(20,30,80,0.42)'; c.fillRect(0, 0, W, H);
+  c.fillStyle = 'rgba(18,26,68,0.22)'; c.fillRect(0, 0, W, H);
   X.txt(c, '500g = LAUNCHED  |  5,000kg = CRUSHED', W / 2, 130, 48, '#ffe066', INK, 10);
 }
 function a6_geniusTwist(c, t, u) {
@@ -407,7 +408,8 @@ function a7_safeCrowd(c, t, u) {
   X.txt(c, 'SAFE', W * 0.64, 150, 68, '#4ce89f', INK, 11);
 }
 function a7_karanRespect(c, t, u) {
-  X.streetBg(c, t, { evening: true, blur: 3.5 });
+  X.streetBg(c, t, { evening: true, blur: 0 });
+  c.fillStyle = 'rgba(42,24,68,0.34)'; c.fillRect(0, 0, W, H);
   fig(c, 'kabir', W * 0.5, 985, 0.74, { exp: 'soft', yaw: 0.05, blink: blink(u, [1.8, 4.6]), ...ARMS.down });
   X.txt(c, 'RESPECT', W * 0.5, 130, 68, '#ffe066', INK, 11);
   F.motes(c, t, 24, '255,220,165', 0.8);
@@ -415,7 +417,8 @@ function a7_karanRespect(c, t, u) {
 
 // ---------------- ACT 8: Next Morning Bookend Finale (454.83 - 486.70) ----------------
 function a8_morningBookend(c, t, u) {
-  X.bathBg(c, t, 3.5);
+  X.bathBg(c, t, 0);
+  c.fillStyle = 'rgba(255,244,218,0.22)'; c.fillRect(0, 0, W, H);
   X.drawScaleProp(c, W * 0.5, 915, 0.96, '55.0 kg', '#ffe066');
   fig(c, 'hero', W * 0.5, 895, 0.90, { exp: 'soft', blink: blink(u, [1.5, 4.0]), ...ARMS.down });
   X.txt(c, '7:00 AM  —  NEXT MORNING', W * 0.5, 130, 56, '#ffe066', INK, 10);
